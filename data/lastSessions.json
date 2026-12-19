@@ -1,0 +1,73 @@
+{
+  "2878666652": {
+    "inventory": {
+      "Hotbar": [],
+      "Backpack": []
+    },
+    "stats": {
+      "SkillTree": {
+        "Points": {
+          "points": 999
+        },
+        "Trees": [],
+        "EquippedSkills": []
+      }
+    },
+    "savedAt": 1795180640,
+    "currencies": {
+      "Infamy": 0,
+      "Sanity": 100,
+      "Sigils": 0,
+      "Credits": 0
+    },
+    "placeId": 91811366701208,
+    "userId": 2878666652,
+    "displayName": "Test1 Test2",
+    "username": "AbyssalCrest",
+    "character": {
+      "SkinTone": 0,
+      "EyebrowColor": {
+        "r": 0.09019608050584793,
+        "g": 0.09803921729326248,
+        "b": 0.10588235408067703
+      },
+      "HairColor": [
+        4,
+        0
+      ],
+      "Gender": "Male",
+      "ScleraColor": {
+        "r": 1,
+        "g": 1,
+        "b": 1
+      },
+      "Name": "Test1 Test2",
+      "FaceAppearance": {
+        "EyelashesType": "Female",
+        "Eyebrow": 1,
+        "Extra": 0,
+        "Mouth": 0,
+        "EyeSet": 1,
+        "PupilType": "Normal"
+      },
+      "Height": 1,
+      "PupilColor": {
+        "r": 0.5882353186607361,
+        "g": 0.1568627506494522,
+        "b": 0.1568627506494522
+      }
+    },
+    "pdState": "Alive",
+    "jobId": "579753c3-ad4d-4730-98de-4e9014b5b257",
+    "progression": {
+      "LainIndex": 0,
+      "LastCandleLit": 0
+    },
+    "slotId": "1d83bd5f-5acb-468b-af25-e100a3f73d78",
+    "identityColor": {
+      "r": 0.27000001072883606,
+      "g": 0.7986944913864136,
+      "b": 0.8999999761581421
+    }
+  }
+}

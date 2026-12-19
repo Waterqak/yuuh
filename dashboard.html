@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dev Dashboard</title>
+  <link rel="stylesheet" href="/dashboard/assets/dashboard.css?v=20261220" />
+</head>
+<body>
+  <!-- Login -->
+  <section id="login">
+    <form class="login-card" id="loginForm">
+      <h1>Dev Dashboard</h1>
+      <p>Sign in to view bridge telemetry.</p>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Dashboard password" required />
+      <button class="primary login-submit" type="submit">Sign in</button>
+      <div class="error" id="loginError" role="alert"></div>
+      <p class="muted" id="setupHint"></p>
+    </form>
+  </section>
+
+  <!-- App Shell -->
+  <section class="app hidden" id="app">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Dev Dashboard</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard navigation">
+        <div class="nav-indicator" id="navIndicator" aria-hidden="true"></div>
+
+        <div class="nav-group-label">Workspace</div>
+        <button class="nav-link active" type="button" data-page="overview">Overview</button>
+        <button class="nav-link" type="button" data-page="servers">Game servers</button>
+        <button class="nav-link" type="button" data-page="players">Players &amp; data</button>
+        <button class="nav-link" type="button" data-page="activity">Activity &amp; logs</button>
+
+        <div class="nav-group-label">Diagnostics</div>
+        <button class="nav-link" type="button" data-page="connections">Connections</button>
+        <button class="nav-link" type="button" data-page="requests">Requests</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-line">
+          <span class="dot" id="sidebarDot"></span>
+          <span id="sidebarStatus">Checking connection</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-title" id="topbarTitle">Overview</div>
+        <label class="search-wrap" aria-label="Search activity">
+          <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="10.8" cy="10.8" r="6.8"></circle>
+            <path d="m16 16 4.4 4.4"></path>
+          </svg>
+          <input id="globalSearch" type="search" autocomplete="off" placeholder="Search activity…" />
+        </label>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="testPingBtn" type="button">Test Roblox ping</button>
+          <button class="btn" id="refreshBtn" type="button">Refresh</button>
+          <button class="btn" id="logoutBtn" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <main>
+        <!-- Overview -->
+        <section class="page-view active" id="page-overview">
+          <div class="page-head">
+            <h1>Bridge overview</h1>
+            <div class="timestamp" id="updatedAt">Waiting for first snapshot…</div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="card">
+              <div class="stat-label">Discord gateway</div>
+              <div class="stat-value" id="statDiscord">—</div>
+              <div class="stat-foot" id="statDiscordFoot">Waiting for client state</div>
+            </article>
+            <article class="card">
+              <div class="stat-label">Live Roblox servers</div>
+              <div class="stat-value" id="statServers">—</div>
+              <div class="stat-foot" id="statServersFoot">Heartbeat window: 90s</div>
+            </article>
+            <article class="card">
+              <div class="stat-label">Open Cloud publishes</div>
+              <div class="stat-value" id="statPublishes">—</div>
+              <div class="stat-foot" id="statPublishesFoot">No publish recorded yet</div>
+            </article>
+            <article class="card">
+              <div class="stat-label">Rejected game events</div>
+              <div class="stat-value" id="statAuth">—</div>
+              <div class="stat-foot" id="statAuthFoot">Inbound auth failures</div>
+            </article>
+          </div>
+
+          <div class="two-col">
+            <article class="card">
+              <div class="card-head">
+                <h2>Services</h2>
+                <a class="link-action" href="#connections" data-go="connections">View connections →</a>
+              </div>
+              <div class="service-row">
+                <div>
+                  <strong>Discord Gateway</strong>
+                  <small id="overviewDiscordHint">Waiting for Discord status</small>
+                </div>
+                <span class="badge warn" id="overviewDiscordStatus">Starting</span>
+              </div>
+              <div class="service-row">
+                <div>
+                  <strong>Roblox game bridge</strong>
+                  <small id="overviewRobloxHint">Waiting for a game-server heartbeat</small>
+                </div>
+                <span class="badge warn" id="overviewRobloxStatus">Waiting</span>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2>Recent activity</h2>
+                <a class="link-action" href="#activity" data-go="activity">Open activity →</a>
+              </div>
+              <div id="overviewActivity">
+                <div class="empty">Waiting for events…</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Game Servers -->
+        <section class="page-view" id="page-servers">
+          <div class="page-head">
+            <h1>Game servers</h1>
+            <div class="timestamp" id="serverCount">0 known</div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Server</th>
+                  <th>Status</th>
+                  <th>Players</th>
+                  <th>Uptime</th>
+                  <th>Queue</th>
+                  <th>Sent / fail / drop</th>
+                  <th>Commands</th>
+                  <th>Bridge</th>
+                  <th>Last seen (ICT)</th>
+                </tr>
+              </thead>
+              <tbody id="serverRows">
+                <tr>
+                  <td class="empty" colspan="9">No server heartbeats received yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="footnote">A server is considered live for 90 seconds after its latest heartbeat.</div>
+        </section>
+
+        <!-- Players & Data -->
+        <section class="page-view" id="page-players">
+          <div class="page-head">
+            <h1>Players &amp; data</h1>
+            <div class="toolbar">
+              <input class="input" id="playerSearch" type="search" autocomplete="off" placeholder="Search name or UserId…" />
+              <select class="select" id="playerView" aria-label="Player data view">
+                <option value="online">Online now</option>
+                <option value="sessions">Saved sessions</option>
+              </select>
+              <button class="btn" id="playerRefreshBtn" type="button">Refresh</button>
+            </div>
+          </div>
+
+          <div class="summary-strip">
+            <article class="card">
+              <div class="stat-label">Players online</div>
+              <div class="stat-value" id="playersOnlineSummary">—</div>
+            </article>
+            <article class="card">
+              <div class="stat-label">Saved sessions</div>
+              <div class="stat-value" id="sessionsSummary">—</div>
+            </article>
+            <article class="card">
+              <div class="stat-label">Players with inventory data</div>
+              <div class="stat-value" id="inventorySummary">—</div>
+            </article>
+          </div>
+
+          <div class="players-split">
+            <div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Player</th>
+                      <th>User ID</th>
+                      <th>Server / Team</th>
+                      <th>Health</th>
+                      <th>Items</th>
+                      <th>Last updated (ICT)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="playerRows">
+                    <tr>
+                      <td class="empty" colspan="6">Waiting for player snapshots. Updates arrive every 30 seconds.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="footnote" id="playersFootnote">Live player data expires after the server stops reporting.</div>
+            </div>
+
+            <aside class="detail-panel" id="playerDetail">
+              Select a player to inspect character details, tools, leaderstats, and saved session data.
+            </aside>
+          </div>
+        </section>
+
+        <!-- Activity & Logs -->
+        <section class="page-view" id="page-activity">
+          <div class="page-head">
+            <h1>Activity &amp; logs</h1>
+            <div class="toolbar">
+              <select class="select" id="sourceFilter" aria-label="Filter log source">
+                <option value="all">All sources</option>
+                <option value="discord">Discord</option>
+                <option value="roblox">Roblox</option>
+                <option value="security">Security</option>
+                <option value="system">System</option>
+              </select>
+              <input class="input" id="logSearch" type="search" aria-label="Filter logs" placeholder="Filter logs…" />
+              <button class="btn" id="pauseBtn" type="button">Pause</button>
+            </div>
+          </div>
+
+          <div class="logbox" id="logbox">
+            <div class="empty">Waiting for events…</div>
+          </div>
+          <div class="footnote" id="logFoot">Live feed · newest events appear first</div>
+        </section>
+
+        <!-- Connections -->
+        <section class="page-view" id="page-connections">
+          <div class="page-head">
+            <h1>Connections</h1>
+          </div>
+
+          <div class="conn-stack">
+            <article class="conn-panel">
+              <div class="conn-panel-head">
+                <div class="conn-panel-title">
+                  <div class="conn-node-mark">DC</div>
+                  <h2>Discord connection</h2>
+                </div>
+                <span class="badge warn" id="discordPill">Starting</span>
+              </div>
+              <div class="conn-metrics">
+                <div class="conn-metric">
+                  <span>Gateway ping</span>
+                  <strong id="discordPing">—</strong>
+                </div>
+                <div class="conn-metric">
+                  <span>Guilds</span>
+                  <strong id="discordGuilds">—</strong>
+                </div>
+                <div class="conn-metric">
+                  <span>Last ready (ICT)</span>
+                  <strong id="discordReady">—</strong>
+                </div>
+              </div>
+              <div class="conn-error-bar">
+                <span class="conn-error-label">Last error</span>
+                <span class="conn-error-val" id="discordError">None recorded</span>
+              </div>
+            </article>
+
+            <article class="conn-panel">
+              <div class="conn-panel-head">
+                <div class="conn-panel-title">
+                  <div class="conn-node-mark">RB</div>
+                  <h2>Roblox game bridge</h2>
+                </div>
+                <span class="badge warn" id="robloxPill">Waiting</span>
+              </div>
+              <div class="conn-metrics">
+                <div class="conn-metric">
+                  <span>Inbound events</span>
+                  <strong id="robloxInbound">—</strong>
+                </div>
+                <div class="conn-metric">
+                  <span>Publish failures</span>
+                  <strong id="robloxFailures">—</strong>
+                </div>
+                <div class="conn-metric">
+                  <span>Last event</span>
+                  <strong id="robloxLastEvent">—</strong>
+                </div>
+              </div>
+              <div class="conn-error-bar">
+                <span class="conn-error-label">Last bridge error</span>
+                <span class="conn-error-val" id="robloxError">None recorded</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Requests -->
+        <section class="page-view" id="page-requests">
+          <div class="page-head">
+            <h1>Requests</h1>
+          </div>
+
+          <div class="kv-grid">
+            <div class="kv-item">
+              <span>Ping requests</span>
+              <strong id="pendingPing">0</strong>
+            </div>
+            <div class="kv-item">
+              <span>Player scans</span>
+              <strong id="pendingPlayers">0</strong>
+            </div>
+            <div class="kv-item">
+              <span>Join lookups</span>
+              <strong id="pendingLookups">0</strong>
+            </div>
+            <div class="kv-item">
+              <span>Moderation confirmations</span>
+              <strong id="pendingModeration">0</strong>
+            </div>
+          </div>
+
+          <div class="probe-output" id="testPingResult">
+            Use “Test Roblox ping” to send a read-only probe to subscribed live servers.
+          </div>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- Roaming Dancing Cat -->
+  <div class="cat-roam" id="catRoam">
+    <button class="cat-dance-btn" id="catDanceBtn" type="button" title="Click for turbo dance" aria-label="Dancing cat">
+      <img src="https://tenor.com/view/swag-cat-swagbilli-cutecat-cats-cat-swag-ok-yooo-yo-gif-8148366958341854995.gif" alt="Dancing cat" />
+      <span class="cat-dance-fallback" aria-hidden="true">🐱</span>
+    </button>
+  </div>
+</html>
